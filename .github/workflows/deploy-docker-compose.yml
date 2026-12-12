@@ -11,9 +11,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    # Do not deploy the template repository, only projects created from it
+  gate:
+    name: Check self-hosted deploy configuration
+    # Do not deploy the template repository, only projects created from it.
     if: github.repository != 'fastapi/full-stack-fastapi-template'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - name: Require a runner opt-in and deploy secrets
+        id: check
+        env:
+          SELF_HOSTED_DEPLOY: ${{ vars.SELF_HOSTED_DEPLOY }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          FIRST_SUPERUSER_PASSWORD: ${{ secrets.FIRST_SUPERUSER_PASSWORD }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          PROJECT_NAME: ${{ vars.PROJECT_NAME }}
+          FIRST_SUPERUSER: ${{ vars.FIRST_SUPERUSER }}
+          DOMAIN: ${{ vars.DOMAIN }}
+          EMAILS_FROM_EMAIL: ${{ vars.EMAILS_FROM_EMAIL }}
+        run: |
+          if [ "$SELF_HOSTED_DEPLOY" != "true" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping: set repository variable SELF_HOSTED_DEPLOY=true when a self-hosted runner is available."
+            exit 0
+          fi
+          if [ -z "$SECRET_KEY" ] || [ -z "$FIRST_SUPERUSER_PASSWORD" ] || [ -z "$POSTGRES_PASSWORD" ] || [ -z "$PROJECT_NAME" ] || [ -z "$FIRST_SUPERUSER" ] || [ -z "$DOMAIN" ] || [ -z "$EMAILS_FROM_EMAIL" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping: Docker Compose deploy secrets or variables are not set."
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: gate
+    # Stay off the self-hosted runner until the gate says this fork is configured.
+    if: needs.gate.outputs.ready == 'true'
     runs-on: self-hosted
     timeout-minutes: 30
     env:
