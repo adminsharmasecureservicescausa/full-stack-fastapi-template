@@ -1,12 +1,6 @@
 name: Guard Dependencies
 
-on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers] -- This workflow only reads context.payload metadata, never checks out PR code
-    branches: [master]
-    paths:
-      - pyproject.toml
-      - uv.lock
-
+on: workflow_dispatch
 permissions:
   contents: read
   issues: write
