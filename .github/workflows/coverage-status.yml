@@ -1,10 +1,6 @@
 name: Coverage status
 
-on:
-  workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: [Test Backend]
-    types: [completed]
-
+on: workflow_dispatch
 permissions: {}
 
 jobs:
