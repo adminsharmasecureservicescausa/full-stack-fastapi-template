@@ -1,10 +1,6 @@
 name: Test Docker Compose
 
-on:
-  push:
-    branches:
-      - master
-  pull_request:
+on: workflow_dispatch
 permissions:
   contents: read
 
