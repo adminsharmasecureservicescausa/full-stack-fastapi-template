@@ -1,10 +1,6 @@
 name: Bump pre-commit hooks
 
-on:
-  schedule:
-    - cron: "0 12 1 * *"
-  workflow_dispatch:
-
+on: workflow_dispatch
 permissions: {}
 
 jobs:
