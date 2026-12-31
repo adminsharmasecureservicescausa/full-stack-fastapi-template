@@ -1,21 +1,6 @@
 name: Prepare Release
 
-on:
-  workflow_dispatch:
-    inputs:
-      bump:
-        description: Release bump
-        required: true
-        type: choice
-        options:
-          - patch
-          - minor
-          - major
-      date:
-        description: Release date in YYYY-MM-DD format. Defaults to today.
-        required: false
-        type: string
-
+on: workflow_dispatch
 permissions: {}
 
 jobs:
